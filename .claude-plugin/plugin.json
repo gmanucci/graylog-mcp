@@ -1,0 +1,14 @@
+{
+  "name": "graylog",
+  "version": "0.1.0",
+  "description": "Search and analyse logs, alerts and system health across multiple Graylog instances (read-only)",
+  "author": { "name": "gmanucci", "url": "https://github.com/gmanucci" },
+  "repository": "https://github.com/gmanucci/graylog-mcp",
+  "keywords": ["graylog", "logs", "observability", "mcp"],
+  "mcpServers": {
+    "graylog": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/graylog-mcp.js"]
+    }
+  }
+}
