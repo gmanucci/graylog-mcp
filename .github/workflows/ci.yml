@@ -18,4 +18,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       # The plugin runs the committed bundle, so it must match the source.
-      - run: git diff --exit-code -- dist
+      - run: test -z "$(git status --porcelain -- dist)"
+      - run: npx -y @anthropic-ai/claude-code@2.1.358 plugin validate . --strict --profile directory

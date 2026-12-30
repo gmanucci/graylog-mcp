@@ -1,12 +1,14 @@
 {
   "name": "graylog-mcp",
-  "description": "Graylog plugin for Claude Code",
-  "owner": { "name": "gmanucci" },
+  "description": "Multi-instance Graylog plugin for Claude Code",
+  "owner": {
+    "name": "gmanucci"
+  },
   "plugins": [
     {
-      "name": "graylog",
+      "name": "graylog-multi",
       "source": "./",
-      "description": "Search and analyse logs, alerts and system health across multiple Graylog instances (read-only)"
+      "description": "Search logs, spot trends and check alerts across several Graylog servers. Read-only. Unofficial."
     }
   ]
 }

@@ -121,7 +121,11 @@ beforeEach(() => {
 test("every tool is marked read-only", async () => {
   const { tools } = await client.listTools();
   assert.equal(tools.length, 11);
-  for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
+  for (const t of tools) {
+    assert.equal(t.annotations?.readOnlyHint, true, t.name);
+    assert.equal(t.annotations?.destructiveHint, false, t.name);
+    assert.ok(t.annotations?.title, t.name);
+  }
 });
 
 test("list_instances checks every instance and never reveals tokens", async () => {
@@ -304,5 +308,16 @@ test("GRAYLOG_URL defines an instance without a file", async () => {
   rmSync(config);
   const r = await cli(["test"], "", { GRAYLOG_URL: prod.url, GRAYLOG_API_TOKEN: "prod-secret" });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /env: OK/);
+  assert.match(r.out, /main: OK/);
+  const noToken = await cli(["test"], "", { GRAYLOG_URL: prod.url, GRAYLOG_API_TOKEN: "" });
+  assert.match(noToken.out, /no API token/);
+  // Unset plugin options arrive as empty strings.
+  assert.match((await cli(["list"], "", { GRAYLOG_URL: "", GRAYLOG_API_TOKEN: "" })).out, /No instances/);
+});
+
+test("plugin, package and marketplace manifests agree", () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(import.meta.dirname, "..", f), "utf8"));
+  const plugin = read(".claude-plugin/plugin.json");
+  assert.equal(plugin.version, read("package.json").version);
+  assert.equal(plugin.name, read(".claude-plugin/marketplace.json").plugins[0].name);
 });

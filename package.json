@@ -1,6 +1,6 @@
 {
   "name": "graylog-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read-only MCP server that lets AI assistants search and analyse logs across multiple Graylog instances",
   "type": "module",
   "private": true,
@@ -8,15 +8,17 @@
     "graylog-mcp": "dist/graylog-mcp.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --minify-syntax --legal-comments=none --outfile=dist/graylog-mcp.js --banner:js=\"#!/usr/bin/env node\nimport{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);\"",
+    "build": "node build.mjs",
     "typecheck": "tsc",
-    "test": "npm run build && node --test test/*.test.ts"
+    "test": "npm run build && node --test test/server.test.ts",
+    "test:live": "npm run build && node --test test/live.test.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -24,5 +26,6 @@
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "zod": "^4.6.7"
-  }
+  },
+  "license": "MIT"
 }

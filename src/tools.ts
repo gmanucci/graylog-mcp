@@ -60,7 +60,7 @@ export function registerTools(server: McpServer): void {
     };
     server.registerTool(
       name,
-      { title, description, inputSchema: inputSchema as z.ZodRawShape, annotations: { readOnlyHint: true, openWorldHint: true } },
+      { title, description, inputSchema: inputSchema as z.ZodRawShape, annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
       callback,
     );
   }

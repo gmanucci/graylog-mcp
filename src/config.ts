@@ -8,8 +8,8 @@ export class UserError extends Error {}
 
 export const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-/** Name given to the instance defined through GRAYLOG_URL / GRAYLOG_API_TOKEN. */
-export const ENV_INSTANCE = "env";
+/** Name of the instance defined through GRAYLOG_URL / GRAYLOG_API_TOKEN, which the plugin options set. */
+export const ENV_INSTANCE = "main";
 
 export function normalizeUrl(input: string): string {
   let url: URL;
@@ -98,7 +98,7 @@ export function loadConfig(): Config {
   if (url) {
     if (Object.hasOwn(config.instances, ENV_INSTANCE)) {
       throw new UserError(
-        `GRAYLOG_URL is set, but ${configPath()} also defines an instance named "${ENV_INSTANCE}". Rename one of them.`,
+        `The plugin options or GRAYLOG_URL define an instance named "${ENV_INSTANCE}", but ${configPath()} also defines one. Rename one of them.`,
       );
     }
     config.instances[ENV_INSTANCE] = { url, tokenEnv: "GRAYLOG_API_TOKEN" };
@@ -118,7 +118,7 @@ export function resolveInstance(config: Config, requested?: string): Instance {
   const names = Object.keys(config.instances);
   if (names.length === 0) {
     throw new UserError(
-      `No Graylog instance is configured. The user must run "graylog-mcp add <name> --url <url>" in a terminal, or create ${configPath()}.`,
+      `No Graylog instance is configured. The user must set the plugin options, run "graylog-mcp add <name> --url <url>" in a terminal, or create ${configPath()}.`,
     );
   }
   const name = requested ?? defaultName(config);
@@ -134,6 +134,9 @@ export function resolveInstance(config: Config, requested?: string): Instance {
 export function resolveToken(instance: Instance): string {
   const token = instance.tokenEnv ? process.env[instance.tokenEnv] : instance.token;
   if (!token) {
+    if (instance.name === ENV_INSTANCE) {
+      throw new UserError(`Instance "${ENV_INSTANCE}" has a URL but no API token. Set it in the plugin options or in GRAYLOG_API_TOKEN.`);
+    }
     throw new UserError(`Instance "${instance.name}": environment variable ${instance.tokenEnv} is not set`);
   }
   return token.trim();
