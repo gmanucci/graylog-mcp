@@ -1,0 +1,27 @@
+# A throwaway Graylog for trying out and testing the plugin. Not for production:
+# the password is public. Ports are only reachable from this machine.
+services:
+  mongodb:
+    image: mongo:7
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      discovery.type: single-node
+      action.auto_create_index: "false"
+      plugins.security.disabled: "true"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: Unused-because-security-is-off-1
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+  graylog:
+    image: graylog/graylog:${GRAYLOG_VERSION:-6.3}
+    entrypoint: /usr/bin/tini -- wait-for-it opensearch:9200 -- /docker-entrypoint.sh
+    depends_on: [mongodb, opensearch]
+    environment:
+      GRAYLOG_PASSWORD_SECRET: demo-only-demo-only-demo-only
+      # The password is "admin".
+      GRAYLOG_ROOT_PASSWORD_SHA2: 8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918
+      GRAYLOG_HTTP_EXTERNAL_URI: http://127.0.0.1:9000/
+      GRAYLOG_MONGODB_URI: mongodb://mongodb:27017/graylog
+      GRAYLOG_ELASTICSEARCH_HOSTS: http://opensearch:9200
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:12201:12201"

@@ -1,0 +1,49 @@
+{
+  "name": "graylog-multi",
+  "displayName": "Multi-Instance Logs for Graylog",
+  "version": "0.2.0",
+  "description": "Search logs, spot trends and check alerts across several Graylog servers. Read-only. Unofficial.",
+  "author": {
+    "name": "gmanucci",
+    "url": "https://github.com/gmanucci"
+  },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "homepage": "https://github.com/gmanucci/graylog-mcp#readme",
+  "repository": "https://github.com/gmanucci/graylog-mcp",
+  "documentationUrl": "https://github.com/gmanucci/graylog-mcp#readme",
+  "supportUrl": "https://github.com/gmanucci/graylog-mcp/issues",
+  "privacyPolicyUrl": "https://github.com/gmanucci/graylog-mcp/blob/main/PRIVACY.md",
+  "keywords": [
+    "graylog",
+    "logs",
+    "log-management",
+    "observability",
+    "incident-response"
+  ],
+  "userConfig": {
+    "graylog_url": {
+      "type": "string",
+      "title": "Graylog URL",
+      "description": "Web address of your main Graylog server, such as https://graylog.example.com. Optional: servers can also be added with the add command."
+    },
+    "graylog_api_token": {
+      "type": "string",
+      "title": "Graylog API token",
+      "description": "Token of a read-only Graylog user, created under Edit profile, Edit tokens. It is sent only to the URL above.",
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "graylog": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/graylog-mcp.js"
+      ],
+      "env": {
+        "GRAYLOG_URL": "${user_config.graylog_url}",
+        "GRAYLOG_API_TOKEN": "${user_config.graylog_api_token}"
+      }
+    }
+  }
+}

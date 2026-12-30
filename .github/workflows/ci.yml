@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # The plugin runs the committed bundle, so it must match the source.
+      - run: test -z "$(git status --porcelain -- dist)"
+      - run: npx -y @anthropic-ai/claude-code@2.1.358 plugin validate . --strict --profile directory
